@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HM Assistant</title>
+<style>
+body { font-family: Arial; text-align: center; padding: 20px; background: #f0f0f0; }
+h1 { color: #333; }
+#response { margin-top: 20px; font-weight: bold; color: #0077cc; }
+button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+input { padding: 10px; width: 60%; margin-top: 10px; }
+</style>
+</head>
+<body>
+<h1>HM Assistant</h1>
+<input type="text" id="command" placeholder="Type your command here">
+<button onclick="processCommand()">Send</button>
+<button onclick="startVoice()">🎤 Voice</button>
+
+<p id="response"></p>
+
+<script>
+function speak(text) {
+    document.getElementById("response").innerText = text;
+    if('speechSynthesis' in window){
+        let utterance = new SpeechSynthesisUtterance(text);
+        speechSynthesis.speak(utterance);
+    }
+}
+
+function processCommand() {
+    let cmd = document.getElementById("command").value.toLowerCase();
+    handleCommand(cmd);
+}
+
+function handleCommand(cmd) {
+    if(cmd.includes("hello")) speak("Hello HM! How are you?");
+    else if(cmd.includes("open whatsapp")) {
+        speak("Opening WhatsApp");
+        window.open("https://web.whatsapp.com", "_blank");
+    }
+    else if(cmd.includes("open youtube")) {
+        speak("Opening YouTube");
+        window.open("https://www.youtube.com", "_blank");
+    }
+    else if(cmd.includes("open chrome")) {
+        speak("Opening Chrome");
+        window.open("https://www.google.com", "_blank");
+    }
+    else if(cmd.includes("exit") || cmd.includes("quit")) speak("Goodbye HM! See you soon.");
+    else speak("Sorry HM, I did not understand that.");
+}
+
+// Voice recognition
+function startVoice() {
+    if (!('webkitSpeechRecognition' in window)) {
+        speak("Sorry HM, voice recognition not supported in this browser.");
+        return;
+    }
+    let recognition = new webkitSpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.start();
+    speak("Listening...");
+    recognition.onresult = function(event) {
+        let cmd = event.results[0][0].transcript.toLowerCase();
+        document.getElementById("command").value = cmd;
+        handleCommand(cmd);
+    }
+    recognition.onerror = function(event) {
+        speak("Error in voice recognition. Try again.");
+    }
+}
+</script>
+</body>
+</html>
